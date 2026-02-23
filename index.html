@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Focus Flow</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: sans-serif;
+}
+
+body {
+  background: #87CEEB;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #003333;
+}
+
+.container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  overflow: hidden;
+}
+
+.water {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 0%;
+  background: #00BCD4;
+  transition: height 1s ease-out;
+  overflow: hidden;
+}
+
+/* くっきりした波の線 */
+.wave-line {
+  position: absolute;
+  top: -5px;
+  left: -100%;
+  width: 200%;
+  height: 10px;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 10" preserveAspectRatio="none"><path d="M0,5 Q150,0 300,5 T600,5 T900,5 T1200,5" stroke="%2300ACC1" stroke-width="8" fill="none" stroke-linecap="round"/></svg>');
+  background-size: 600px 10px;
+  background-repeat: repeat-x;
+  animation: wave-move 3s linear infinite;
+  filter: drop-shadow(0 2px 4px rgba(0, 188, 212, 0.6));
+}
+
+@keyframes wave-move {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(600px);
+  }
+}
+
+/* 水滴が落ちるアニメーション */
+.water-drop {
+  position: absolute;
+  width: 15px;
+  height: 20px;
+  background: #00BCD4;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(45deg);
+  opacity: 0;
+  animation: drop 2s ease-in infinite;
+  filter: drop-shadow(0 0 5px rgba(0, 188, 212, 0.8));
+}
+
+.water-drop:nth-child(1) {
+  left: 20%;
+  animation-delay: 0s;
+}
+
+.water-drop:nth-child(2) {
+  left: 50%;
+  animation-delay: 0.6s;
+}
+
+.water-drop:nth-child(3) {
+  left: 80%;
+  animation-delay: 1.2s;
+}
+
+@keyframes drop {
+  0% {
+    top: -30px;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* 泡のアニメーション */
+.bubble {
+  position: absolute;
+  bottom: 0;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  animation: bubble-rise 4s ease-in-out infinite;
+  opacity: 0;
+}
+
+.bubble:nth-child(4) {
+  left: 15%;
+  width: 15px;
+  height: 15px;
+  animation-delay: 0.5s;
+  animation-duration: 3.5s;
+}
+
+.bubble:nth-child(5) {
+  left: 40%;
+  width: 25px;
+  height: 25px;
+  animation-delay: 1s;
+  animation-duration: 4.5s;
+}
+
+.bubble:nth-child(6) {
+  left: 65%;
+  width: 18px;
+  height: 18px;
+  animation-delay: 1.8s;
+  animation-duration: 4s;
+}
+
+.bubble:nth-child(7) {
+  left: 85%;
+  width: 22px;
+  height: 22px;
+  animation-delay: 2.5s;
+  animation-duration: 3.8s;
+}
+
+@keyframes bubble-rise {
+  0% {
+    bottom: 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.3;
+  }
+  100% {
+    bottom: 100%;
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  margin-top: 25vh;
+}
+
+.timerA {
+  font-size: 48px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.timerB {
+  font-size: 48px;
+  margin-top: 10px;
+  color: #00838f;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.phase {
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #006064;
+}
+
+button {
+  margin-top: 20px;
+  margin-left: 10px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  background: #00BCD4;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(0, 188, 212, 0.3);
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 188, 212, 0.5);
+  background: #00ACC1;
+}
+
+button:active {
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="water" id="water">
+    <div class="wave-line"></div>
+    <div class="water-drop"></div>
+    <div class="water-drop"></div>
+    <div class="water-drop"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </div>
+
+  <div class="content">
+    <div class="phase" id="phase">集中時間</div>
+    <div class="timerA" id="timerA">30:00</div>
+    <div class="timerB" id="timerB">10:00</div>
+
+    <button onclick="start()">Start</button>
+    <button onclick="stop()">Stop</button>
+    <button onclick="reset()">Reset</button>
+  </div>
+</div>
+
+<script>
+const studyDuration = 30 * 60;
+const breakDuration = 10 * 60;
+const notifyInterval = 10 * 60;
+
+let timeA = studyDuration;
+let timeB = notifyInterval;
+let isStudy = true;
+let interval = null;
+
+function format(sec){
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+
+function updateUI(){
+  document.getElementById("timerA").textContent = format(timeA);
+  document.getElementById("timerB").textContent = format(timeB);
+  document.getElementById("phase").textContent =
+    isStudy ? "集中時間" : "休憩時間";
+
+  let progress = isStudy
+    ? (1 - timeA / studyDuration) * 100
+    : (timeA / breakDuration) * 100;
+
+  document.getElementById("water").style.height = progress + "%";
+}
+
+function beep(){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const osc=ctx.createOscillator();
+  osc.frequency.value=880;
+  osc.connect(ctx.destination);
+  osc.start();
+  setTimeout(()=>osc.stop(),200);
+}
+
+function tick(){
+  if(timeA > 0){
+    timeA--;
+    if(isStudy){
+      timeB--;
+      if(timeB <= 0){
+        beep();
+        timeB = notifyInterval;
+      }
+    }
+  } else {
+    switchPhase();
+  }
+  updateUI();
+}
+
+function switchPhase(){
+  isStudy = !isStudy;
+  timeA = isStudy ? studyDuration : breakDuration;
+  timeB = notifyInterval;
+}
+
+function start(){
+  if(!interval){
+    interval = setInterval(tick, 1000);
+  }
+}
+
+function stop(){
+  clearInterval(interval);
+  interval = null;
+}
+
+function reset(){
+  stop();
+  isStudy = true;
+  timeA = studyDuration;
+  timeB = notifyInterval;
+  updateUI();
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
